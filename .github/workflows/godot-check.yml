@@ -1,0 +1,23 @@
+name: Godot 4 Project Check
+
+on:
+  push:
+    paths:
+      - 'GodotHighway/**'
+      - '.github/workflows/godot-check.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: false
+      - name: Import and validate project
+        run: godot --headless --editor --path GodotHighway --quit
+      - name: Run project briefly
+        run: timeout 12s godot --headless --path GodotHighway --quit-after 180 || test $? -eq 124
