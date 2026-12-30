@@ -1,0 +1,29 @@
+name: Request Unity License File
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/request-unity-license.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  request-activation-file:
+    name: Generate Unity activation request
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Generate activation request file
+        id: activation
+        uses: game-ci/unity-request-activation-file@v2
+        with:
+          unityVersion: 2022.3.62f1
+          projectPath: UnityHighway
+      - name: Upload activation request
+        uses: actions/upload-artifact@v4
+        with:
+          name: Unity-Activation-Request
+          path: ${{ steps.activation.outputs.filePath }}
+          if-no-files-found: error
+          retention-days: 7
