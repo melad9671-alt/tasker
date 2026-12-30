@@ -40,7 +40,10 @@ public class HighwayGameBootstrap : MonoBehaviour
             w.GetComponent<Renderer>().material.color=new Color(.025f,.025f,.03f);
         }
         car.AddComponent<PlayerCarController>();
-        var cam=new GameObject("Chase Camera").AddComponent<ChaseCamera>();
+        var cameraObject = new GameObject("Chase Camera");
+        cameraObject.AddComponent<Camera>();
+        cameraObject.AddComponent<AudioListener>();
+        var cam = cameraObject.AddComponent<ChaseCamera>();
         cam.target=car.transform;
 
         for(int side=-1;side<=1;side+=2)
