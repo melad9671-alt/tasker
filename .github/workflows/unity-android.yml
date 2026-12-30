@@ -1,0 +1,41 @@
+name: Unity Android APK
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'UnityHighway/**'
+      - '.github/workflows/unity-android.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-unity-android:
+    name: Build Unity 3D Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Unity license secret
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo 'UNITY_LICENSE repository secret is required for Unity Editor activation.'
+            exit 1
+          fi
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build Android APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: UnityHighway
+          targetPlatform: Android
+          unityVersion: 2022.3.62f1
+          buildMethod: BuildSetup.BuildAndroid
+      - name: Upload Unity APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: endless-highway-unity-apk
+          path: UnityHighway/Build/EndlessHighway.apk
+          if-no-files-found: error
+          retention-days: 30
